@@ -7,7 +7,7 @@ public class DBConnect
     String user = "root";
     String password = "";
     String url = "jdbc:mysql://localhost:3307/";
-    String driver = "com.mysql.jdbc.Driver";
+    String driver = "com.mysql.cj.jdbc.Driver";
 
     public DBConnect(){ 
         try{
@@ -64,34 +64,33 @@ public class DBConnect
         // 2d array with no size. will be changed later 
         // when we find out how many rows there are.
 
-        try{
-            Statement st = con.createStatement();
+        try {
+            // Create a Statement with ResultSet.TYPE_SCROLL_INSENSITIVE
+            Statement st = con.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY);
             String sql = "SELECT * FROM staff";
-            System.out.println(sql);           
-            ResultSet rs = st.executeQuery(sql); //executes sql
-
-            // go to last row. get row number then go back to first row
-            // so that a loop can be used to get the data
+            System.out.println(sql);
+            ResultSet rs = st.executeQuery(sql); // executes sql
+    
+            // Get the row count and move to first row
             int rowcount = 0;
             if (rs.last()) {
                 rowcount = rs.getRow(); // get row number
-                rs.beforeFirst(); // not rs.first() because the rs.next() below will move on, missing the first element
+                rs.beforeFirst(); // go back to first row
             }
-
+    
             // [rows][columns]
-            staff = new String [rowcount][3];
+            staff = new String[rowcount][3];
             int x = 0;
             while (rs.next()) {  // go next row in result set until the end
                 staff[x][0] = rs.getString("sid");
                 staff[x][1] = rs.getString("sname");
-                staff[x][2] = rs.getString("salary");                
+                staff[x][2] = rs.getString("salary");
                 x++;
-            } 
-
-        }catch(SQLException e){
+            }
+        } catch (SQLException e) {
             e.printStackTrace();
-        }   
-
+        }
+    
         return staff;
     }
 
